@@ -106,6 +106,18 @@ def get_changed_weeks(changed_dates: set[str]):
     return changed_weeks
 
 
+def format_duration(total_minutes: int) -> str:
+    hours, minutes = divmod(total_minutes, 60)
+
+    if not hours:
+        return f'{minutes}m'
+
+    if not minutes:
+        return f'{hours}h'
+
+    return f'{hours}h {minutes}m'
+
+
 def format_report_day(day: str, entities: list[dict]) -> str:
     minutes_by_group: dict[str, int] = {}
 
@@ -127,12 +139,11 @@ def format_report_day(day: str, entities: list[dict]) -> str:
         duration = (end_minutes - start_minutes) % (24 * 60)
         minutes_by_group[group] = minutes_by_group.get(group, 0) + duration
 
-    day_hours, day_minutes = divmod(sum(minutes_by_group.values()), 60)
-    lines = [f'{day} ({day_hours}h {day_minutes}m)', '-' * len(day)]
+    day_duration = format_duration(sum(minutes_by_group.values()))
+    lines = [f'{day} ({day_duration})', '-' * len(day)]
 
     for group, total_minutes in minutes_by_group.items():
-        hours, minutes = divmod(total_minutes, 60)
-        lines.append(f'{group} - {hours}h {minutes}m')
+        lines.append(f'{group} - {format_duration(total_minutes)}')
 
     return '\n'.join(lines)
 
